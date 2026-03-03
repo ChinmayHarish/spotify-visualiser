@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+  <!-- Mobile: prevent zoom, allow full screen height -->
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Spotify Visualiser</title>
+</head>
+
+<body class="bg-black text-white font-sans overflow-hidden">
+
+  <!-- Login Screen -->
+  <div id="login-container"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md transition-opacity duration-1000">
+    <!-- Animated background gradient -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-full bg-green-500/20 blur-[120px]"></div>
+      <div class="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] rounded-full bg-emerald-700/20 blur-[100px]">
+      </div>
+    </div>
+
+    <!-- Login Card -->
+    <div
+      class="relative z-10 flex flex-col items-center bg-white/5 border border-white/10 p-10 sm:p-14 rounded-3xl shadow-2xl backdrop-blur-xl text-center max-w-md w-[90%] transform transition-transform hover:scale-[1.02] duration-300">
+
+      <!-- Spotify Logo SVG to avoid pixelation -->
+      <svg class="w-20 h-20 mb-6 text-[#1DB954]" fill="currentColor" viewBox="0 0 24 24">
+        <path
+          d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.38 4.26-1.2 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.239.54-.959.72-1.559.3z" />
+      </svg>
+
+      <h1 class="text-3xl sm:text-4xl font-bold text-white mb-3 tracking-tight font-['Aeonik']">
+        Spotify Visualiser
+      </h1>
+      <p class="text-gray-400 mb-10 text-sm sm:text-base max-w-sm">
+        Experience your top tracks and recent favorites floating dynamically in a 3D musical universe.
+      </p>
+
+      <button id="login-button"
+        class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 font-semibold text-white transition-all duration-300 bg-[#1DB954] rounded-full hover:bg-[#1ed760] hover:shadow-[0_0_20px_rgba(29,185,84,0.4)] active:scale-95">
+        <svg class="w-5 h-5 text-black" fill="currentColor" viewBox="0 0 24 24">
+          <path
+            d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.84.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.38 4.26-1.2 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.239.54-.959.72-1.559.3z" />
+        </svg>
+        <span class="text-black font-bold">Connect with Spotify</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- App Loading Overlay -->
+  <div id="app-loading"
+    class="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black transition-opacity duration-500 pointer-events-none opacity-0">
+    <div class="w-12 h-12 border-4 border-[#1DB954]/30 border-t-[#1DB954] rounded-full animate-spin mb-4"></div>
+    <p class="text-[#1DB954] font-medium tracking-widest text-xs uppercase animate-pulse">Initializing Assets</p>
+  </div>
+
+  <!-- 3D Canvas -->
+  <div id="app" class="h-dvh"></div>
+  <canvas id="webgl"></canvas>
+
+  <!-- Music Player -->
+  <div id="player-container" class="player-hidden">
+    <div class="player-inner">
+      <!-- Album art -->
+      <img id="player-art" src="" alt="Album art" class="player-art" />
+
+      <!-- Track info -->
+      <div class="player-info">
+        <div id="player-track-name" class="player-track-name">Track Name</div>
+        <div id="player-artist-name" class="player-artist-name">Artist</div>
+        <!-- Progress bar -->
+        <div id="player-progress-track" class="player-progress-track" role="progressbar">
+          <div id="player-progress-bar" class="player-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="player-controls">
+        <button id="player-play-btn" class="player-btn player-play" aria-label="Play/Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+        <a id="player-spotify-link" href="#" target="_blank" rel="noreferrer" class="player-btn player-open"
+          aria-label="Open in Spotify">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.54.659.3 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.84.24 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.6.18-1.2.72-1.38 4.08-1.319 11.16-1.08 15.42 1.44.539.3.719 1.02.419 1.56-.299.42-1.02.599-1.259.48z" />
+          </svg>
+        </a>
+        <button id="player-close-btn" class="player-btn player-close" aria-label="Close player">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>
